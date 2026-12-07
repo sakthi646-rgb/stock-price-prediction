@@ -1,0 +1,412 @@
+/* ============================================================================
+   Stock Price Prediction Using RNN — Exclusive Dark Fintech Terminal Theme
+   ============================================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+:root {
+    --bg-void: #050811;
+    --bg-navy: #0B1120;
+    --bg-panel: rgba(15, 23, 42, 0.72);
+    --bg-panel-hover: rgba(20, 30, 54, 0.88);
+    --border-subtle: rgba(148, 163, 184, 0.16);
+    --border-glow: rgba(56, 189, 248, 0.35);
+    --text-primary: #F8FAFC;
+    --text-secondary: #94A3B8;
+    --text-muted: #64748B;
+    --emerald: #10B981;
+    --emerald-bright: #00E676;
+    --red: #EF4444;
+    --red-bright: #FF5252;
+    --cyan: #38BDF8;
+    --amber: #F59E0B;
+}
+
+/* Global canvas */
+html, body, [class*="css"], .stApp {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+    color: var(--text-primary);
+}
+
+.stApp {
+    background:
+        radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.08), transparent 34%),
+        radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.09), transparent 36%),
+        linear-gradient(160deg, #04070F 0%, #090F1E 52%, #050811 100%) !important;
+}
+
+/* Main container spacing */
+.main .block-container {
+    padding-top: 1.4rem;
+    padding-bottom: 2.5rem;
+    max-width: 1440px;
+}
+
+/* Hide default Streamlit footer/menu clutter while keeping header usable */
+#MainMenu { visibility: hidden; }
+footer { visibility: hidden; }
+header[data-testid="stHeader"] {
+    background: rgba(5, 8, 17, 0.72) !important;
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+}
+
+/* Sidebar styling */
+section[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #070B16 0%, #0B1222 100%) !important;
+    border-right: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+section[data-testid="stSidebar"] .stSelectbox label,
+section[data-testid="stSidebar"] .stTextInput label {
+    color: var(--text-secondary) !important;
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+/* Sidebar navigation links */
+[data-testid="stSidebarNav"] a {
+    border-radius: 10px !important;
+    margin: 2px 6px !important;
+    padding: 0.48rem 0.75rem !important;
+    transition: all 0.2s ease !important;
+    border: 1px solid transparent !important;
+}
+
+[data-testid="stSidebarNav"] a:hover {
+    background: rgba(56, 189, 248, 0.09) !important;
+    border-color: rgba(56, 189, 248, 0.22) !important;
+    transform: translateX(2px);
+}
+
+[data-testid="stSidebarNav"] a[aria-current="page"] {
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.18), rgba(56, 189, 248, 0.12)) !important;
+    border-color: rgba(16, 185, 129, 0.42) !important;
+    color: #F8FAFC !important;
+    font-weight: 600 !important;
+}
+
+/* Sidebar brand header */
+.sidebar-brand {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(56, 189, 248, 0.1));
+    border: 1px solid rgba(56, 189, 248, 0.24);
+    border-radius: 14px;
+    padding: 0.9rem 1rem;
+    margin-bottom: 1rem;
+}
+
+.sidebar-brand-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--cyan);
+    margin-bottom: 0.2rem;
+}
+
+.sidebar-brand-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+}
+
+.sidebar-brand-sub {
+    font-size: 0.74rem;
+    color: var(--text-secondary);
+}
+
+.sidebar-section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    margin: 0.65rem 0 0.35rem 0;
+}
+
+.status-pill {
+    margin-top: 0.9rem;
+    padding: 0.48rem 0.75rem;
+    border-radius: 999px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-align: center;
+    letter-spacing: 0.04em;
+}
+
+.status-ready {
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    color: var(--emerald-bright);
+}
+
+.status-idle {
+    background: rgba(56, 189, 248, 0.11);
+    border: 1px solid rgba(56, 189, 248, 0.32);
+    color: var(--cyan);
+}
+
+/* Terminal Page Header */
+.terminal-header {
+    background: linear-gradient(125deg, rgba(15, 23, 42, 0.88), rgba(11, 17, 32, 0.65));
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-subtle);
+    border-left: 4px solid var(--emerald);
+    border-radius: 16px;
+    padding: 1.2rem 1.5rem;
+    margin-bottom: 1.35rem;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+}
+
+.terminal-header-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-bottom: 0.45rem;
+}
+
+.terminal-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    padding: 0.24rem 0.65rem;
+    border-radius: 999px;
+}
+
+.header-ticker-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    border-radius: 999px;
+    padding: 0.26rem 0.85rem;
+    font-size: 0.8rem;
+}
+
+.ticker-symbol {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    color: var(--emerald-bright);
+}
+
+.ticker-sep {
+    color: var(--text-muted);
+}
+
+.ticker-company {
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.terminal-title {
+    font-size: 1.85rem !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.025em;
+    margin: 0.15rem 0 0.25rem 0 !important;
+    color: var(--text-primary);
+    line-height: 1.2 !important;
+}
+
+.terminal-subtitle {
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+    margin: 0 !important;
+}
+
+/* Glassmorphism Metric Cards */
+.glass-card {
+    background: var(--bg-panel);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 1rem 1.15rem;
+    margin-bottom: 0.85rem;
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    min-height: 112px;
+}
+
+.glass-card:hover {
+    transform: translateY(-3px);
+    background: var(--bg-panel-hover);
+    border-color: var(--border-glow);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.42), 0 0 18px rgba(56, 189, 248, 0.08);
+}
+
+.metric-label {
+    font-size: 0.73rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+    margin-bottom: 0.38rem;
+}
+
+.metric-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 1.48rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.2;
+}
+
+.metric-delta {
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-top: 0.32rem;
+}
+
+.delta-pos { color: var(--emerald-bright); }
+.delta-neg { color: var(--red-bright); }
+.delta-neutral { color: var(--cyan); }
+
+.metric-subtext {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    margin-top: 0.26rem;
+}
+
+/* Section containers & panels */
+.section-panel {
+    background: rgba(15, 23, 42, 0.56);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 1.15rem 1.25rem;
+    margin-bottom: 1rem;
+}
+
+.section-heading {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.01em;
+    margin: 0.4rem 0 0.75rem 0;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+/* Disclaimer Box */
+.disclaimer-box {
+    background: rgba(245, 158, 11, 0.09);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-left: 4px solid var(--amber);
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    font-size: 0.84rem;
+    color: #FDE68A;
+    margin: 0.75rem 0 1.1rem 0;
+    line-height: 1.5;
+}
+
+/* Interactive Buttons */
+.stButton > button, .stDownloadButton > button {
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    border: 1px solid rgba(56, 189, 248, 0.32) !important;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.88)) !important;
+    color: var(--text-primary) !important;
+    transition: all 0.2s ease !important;
+}
+
+.stButton > button:hover, .stDownloadButton > button:hover {
+    border-color: var(--emerald) !important;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.16)) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(16, 185, 129, 0.18);
+}
+
+.stButton > button[kind="primary"] {
+    background: linear-gradient(135deg, #059669, #10B981) !important;
+    border-color: #34D399 !important;
+    color: #04130D !important;
+    font-weight: 700 !important;
+}
+
+.stButton > button[kind="primary"]:hover {
+    background: linear-gradient(135deg, #10B981, #34D399) !important;
+    box-shadow: 0 8px 22px rgba(16, 185, 129, 0.32);
+}
+
+/* Tabs */
+.stTabs [data-baseweb="tab-list"] {
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.55);
+    padding: 6px;
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+}
+
+.stTabs [data-baseweb="tab"] {
+    border-radius: 8px !important;
+    color: var(--text-secondary) !important;
+    font-weight: 600 !important;
+    padding: 0.45rem 1rem !important;
+}
+
+.stTabs [aria-selected="true"] {
+    background: rgba(16, 185, 129, 0.18) !important;
+    color: var(--emerald-bright) !important;
+    border: 1px solid rgba(16, 185, 129, 0.4) !important;
+}
+
+/* DataFrames & Tables */
+[data-testid="stDataFrame"] {
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* Inputs & sliders */
+div[data-baseweb="input"] > div,
+div[data-baseweb="select"] > div {
+    background-color: rgba(15, 23, 42, 0.85) !important;
+    border-color: rgba(148, 163, 184, 0.22) !important;
+    border-radius: 10px !important;
+}
+
+/* Responsive Tablet & Mobile adjustments */
+@media (max-width: 992px) {
+    .terminal-title {
+        font-size: 1.48rem !important;
+    }
+    .metric-value {
+        font-size: 1.25rem;
+    }
+    .glass-card {
+        min-height: 98px;
+        padding: 0.85rem 0.95rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .main .block-container {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+    .terminal-header {
+        padding: 0.95rem 1rem;
+    }
+    .terminal-title {
+        font-size: 1.26rem !important;
+    }
+    .metric-value {
+        font-size: 1.15rem;
+    }
+}
